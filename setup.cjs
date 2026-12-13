@@ -4,6 +4,7 @@
  * Merged from:
  * - Antigravity Observer (gemini-neko-cockpit): https://github.com/yunjuanyunshu114-byte/antigravity-observer (MIT)
  * - Antigravity Hakimi Theme (theme-engine): https://github.com/hillarybeasley8876-dot/antigravity-hakimi-theme (MIT)
+ * - Antigravity-ZH Plugin (zh localization): https://github.com/yunjuanyunshu114-byte/antigravity-zh-plugin (MIT)
  */
 'use strict';
 
@@ -13,6 +14,8 @@ const os = require('node:os');
 const http = require('node:http');
 const { execFileSync, spawn } = require('node:child_process');
 const { readAsarLayout, patchAsarArchive, validateAsarCandidate } = require('./src/asar_patcher');
+const zhPatchPath = path.join(__dirname, 'zh', 'zh_patch.cjs');
+const zhPatch = fs.existsSync(zhPatchPath) ? require(zhPatchPath) : null;
 
 const REPO_ROOT = __dirname;
 const PLUGIN_ID = 'gemini-neko-cockpit';
@@ -236,7 +239,7 @@ function installSidecarPlugin() {
   return { nodeBin, pluginDir: PLUGIN_DEST_DIR, sidecarDir: SIDECAR_DEST_DIR };
 }
 
-function buildPatchedAsar(resourcesDir, stripOnly = false) {
+function buildPatchedAsar(resourcesDir, stripOnly = false, enableZh = true) {
   const asarPath = path.join(resourcesDir, 'app.asar');
   const stagedPath = path.join(resourcesDir, 'app.asar.neko-staged');
   const nekoBakPath = path.join(resourcesDir, 'app.asar.neko.bak');
@@ -248,6 +251,14 @@ function buildPatchedAsar(resourcesDir, stripOnly = false) {
 
   const mainBridge = fs.readFileSync(path.join(REPO_ROOT, 'hud', 'main_bridge.js'), 'utf8').trim();
   const preloadHud = fs.readFileSync(path.join(REPO_ROOT, 'hud', 'preload_hud.js'), 'utf8').trim();
+  const useZh = Boolean(!stripOnly && enableZh && zhPatch);
+  const zhEngineBlock = useZh ? zhPatch.buildEngineBlock().trim() : '';
+  const zhMenuBlock = useZh ? zhPatch.buildMenuBlock().trim() : '';
+  const zhDialogBlock = useZh ? zhPatch.buildDialogBlock().trim() : '';
+  const stripAllMarkers = (text) => {
+    const noHud = stripHudMarkers(text);
+    return zhPatch ? zhPatch.stripZhMarkers(noHud) : noHud;
+  };
 
   const buildDir = fs.mkdtempSync(path.join(resourcesDir, '.neko-hud-build-'));
   try {
@@ -262,18 +273,40 @@ function buildPatchedAsar(resourcesDir, stripOnly = false) {
       [
         'dist/main.js',
         (orig) => {
-          const cleaned = stripHudMarkers(orig);
-          return stripOnly ? cleaned + '\n' : cleaned + '\n\n' + mainBridge + '\n';
+          const cleaned = stripAllMarkers(orig);
+          if (stripOnly) return cleaned + '\n';
+          const parts = [cleaned];
+          if (useZh) parts.push(zhMenuBlock, zhDialogBlock);
+          parts.push(mainBridge);
+          return parts.join('\n\n') + '\n';
         }
       ],
       [
         'dist/preload.js',
         (orig) => {
-          const cleaned = stripHudMarkers(orig);
-          return stripOnly ? cleaned + '\n' : cleaned + '\n\n' + preloadHud + '\n';
+          const cleaned = stripAllMarkers(orig);
+          if (stripOnly) return cleaned + '\n';
+          const parts = [cleaned];
+          if (useZh) parts.push(zhEngineBlock);
+          parts.push(preloadHud);
+          return parts.join('\n\n') + '\n';
         }
       ]
     ]);
+
+    if (zhPatch) {
+      modifierMap.set('dist/ideInstall/wizardPreload.js', (orig) => {
+        const cleaned = zhPatch.stripZhMarkers(orig);
+        return useZh ? cleaned + '\n\n' + zhEngineBlock + '\n' : cleaned + '\n';
+      });
+      modifierMap.set('dist/menu.js', (orig) => {
+        const cleaned = zhPatch.stripZhMarkers(orig);
+        return useZh ? cleaned + '\n\n' + zhMenuBlock + '\n' : cleaned + '\n';
+      });
+      modifierMap.set('dist/loadingOverlay.js', (orig) => {
+        return useZh ? zhPatch.patchLoadingOverlay(orig) : zhPatch.unpatchLoadingOverlay(orig);
+      });
+    }
 
     const modified = patchAsarArchive(sourceCopy, candidatePath, modifierMap);
     if (!modified.has('dist/main.js') || !modified.has('dist/preload.js')) {
@@ -284,9 +317,10 @@ function buildPatchedAsar(resourcesDir, stripOnly = false) {
       ? []
       : [
           { file: 'dist/main.js', marker: HUD_BEGIN },
-          { file: 'dist/preload.js', marker: HUD_BEGIN }
+          { file: 'dist/preload.js', marker: HUD_BEGIN },
+          ...(useZh ? [{ file: 'dist/preload.js', marker: 'AG_ZH_BEGIN:engine' }] : [])
         ];
-    validateAsarCandidate(sourceCopy, candidatePath, ['dist/main.js', 'dist/preload.js'], requiredMarkers);
+    validateAsarCandidate(sourceCopy, candidatePath, Array.from(modified.keys()), requiredMarkers);
 
     for (const [relPath, buf] of modified.entries()) {
       const checkPath = path.join(buildDir, path.basename(relPath));
@@ -295,7 +329,7 @@ function buildPatchedAsar(resourcesDir, stripOnly = false) {
     }
 
     fs.copyFileSync(candidatePath, stagedPath);
-    return { ok: true, asarPath, stagedPath };
+    return { ok: true, asarPath, stagedPath, zhApplied: useZh };
   } finally {
     try {
       fs.rmSync(buildDir, { recursive: true, force: true });
@@ -518,12 +552,14 @@ async function main() {
     return;
   }
 
+  const enableZh = !args.includes('--no-zh');
+
   if (args.includes('--apply-staged')) {
     if (!resourcesDir) throw new Error('Antigravity resources directory not found');
     const asarPath = path.join(resourcesDir, 'app.asar');
     const stagedPath = path.join(resourcesDir, 'app.asar.neko-staged');
     if (!fs.existsSync(stagedPath)) {
-      buildPatchedAsar(resourcesDir, false);
+      buildPatchedAsar(resourcesDir, false, enableZh);
     }
     const swap = trySwapStagedAsar(asarPath, stagedPath, args.includes('--kill'));
     console.log('[gemini-neko-cockpit] Apply staged ASAR:', swap);
@@ -542,11 +578,11 @@ async function main() {
   }
 
   if (resourcesDir && !args.includes('--sidecar-only')) {
-    const built = buildPatchedAsar(resourcesDir, false);
+    const built = buildPatchedAsar(resourcesDir, false, enableZh);
     if (built.ok) {
       const swap = trySwapStagedAsar(built.asarPath, built.stagedPath, args.includes('--kill'));
       if (swap.applied) {
-        console.log('[gemini-neko-cockpit] Window HUD & Context Observer ASAR bridge applied!');
+        console.log(`[gemini-neko-cockpit] Window HUD, Context Observer & ZH (${built.zhApplied ? 'on' : 'off'}) ASAR bridge applied!`);
         if (args.includes('--relaunch')) relaunchAntigravityWindows(resourcesDir);
       } else {
         console.log('[gemini-neko-cockpit] Antigravity is running; ASAR bridge validated & staged at:');

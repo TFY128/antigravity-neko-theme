@@ -5,7 +5,7 @@ description: 打开或使用反重力观察窗与右下角 Gemini 猫娘挂件�
 
 # Gemini 猫娘观察台 · 磨砂壁纸主题整合版 (`antigravity-neko-theme`)
 
-> 原出处：整合自 [Antigravity Observer (`yunjuanyunshu114-byte/antigravity-observer`)](https://github.com/yunjuanyunshu114-byte/antigravity-observer) 与 [Antigravity Hakimi Theme (`hillarybeasley8876-dot/antigravity-hakimi-theme`)](https://github.com/hillarybeasley8876-dot/antigravity-hakimi-theme)（MIT）。
+> 原出处：整合自 [Antigravity Observer (`yunjuanyunshu114-byte/antigravity-observer`)](https://github.com/yunjuanyunshu114-byte/antigravity-observer)、[Antigravity Hakimi Theme (`hillarybeasley8876-dot/antigravity-hakimi-theme`)](https://github.com/hillarybeasley8876-dot/antigravity-hakimi-theme) 与 [Antigravity-ZH (`yunjuanyunshu114-byte/antigravity-zh-plugin`)](https://github.com/yunjuanyunshu114-byte/antigravity-zh-plugin)（MIT）。
 
 当用户询问上下文窗口占用、压缩次数、Token 用量、缓存命中率、模型剩余额度，或希望打开上下文观察窗口 / 调整右下角 Gemini 猫娘挂件与动态壁纸磨砂主题时：
 

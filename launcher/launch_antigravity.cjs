@@ -61,7 +61,8 @@ function isFullyPatched(status) {
       status.skillInstalled &&
       status.asarStatus &&
       status.asarStatus.hudMainPatched &&
-      status.asarStatus.hudPreloadPatched
+      status.asarStatus.hudPreloadPatched &&
+      (!fs.existsSync(path.join(REPO_DIR, 'zh', 'zh_patch.cjs')) || status.asarStatus.zhLocalizationIntact)
   );
 }
 

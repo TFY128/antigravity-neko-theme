@@ -15,8 +15,13 @@
    - 原仓库：[https://github.com/hillarybeasley8876-dot/antigravity-hakimi-theme](https://github.com/hillarybeasley8876-dot/antigravity-hakimi-theme)（MIT）
    - 负责：4K 动态视频 / 2K 静态壁纸、晶曜 / 丝绒 / 极光三套磨砂玻璃质感、亮度与模糊调节、晶体断层开屏动画、思考强度快捷滑块与文件右键资源管理器定位。
 
+3. **Antigravity 汉化插件 (`antigravity-zh-plugin` v1.7.0)**  
+   - 原仓库：[https://github.com/yunjuanyunshu114-byte/antigravity-zh-plugin](https://github.com/yunjuanyunshu114-byte/antigravity-zh-plugin)（MIT，原作者 `zhonghugo`、`yunjuanyunshu114-byte`）
+   - 负责：全界面中文翻译（7,614 条整句词条 + 314 条正则规则）、原生应用菜单与系统弹窗汉化、启动加载页提示汉化。
+
 ### 本整合版的主要调整
 - **无桌宠纯主题模式**：彻底剥离独立悬浮桌宠窗口（`floating-pet-win`）、聊天框趴猫与左侧边栏控制栏，并默认关闭壁纸引擎的 GitHub 自动联网检查更新、开启随 Antigravity 退出自动关闭（`autoExitWithAgy: true`）。
+- **全界面中文汉化（开箱即用）**：内置纯 Node.js 实现的 `AG_ZH` 汉化引擎（`zh/`，无需 Python），随 `setup.cjs` 一并注入并自动避让猫娘挂件与统计栏节点（如需跳过汉化可传 `--no-zh`）。
 - **统一设置与毛玻璃风格同步**：在猫娘右键 **`⚙️ 挂件设置`** 内直接集成「🌌 动态壁纸与玻璃主题」全部调节项；开启壁纸主题时，猫娘右键卡片、设置面板、观察窗与思考气泡均自动同步当前的晶曜 / 丝绒 / 极光磨砂玻璃风格。
 - **更新后自动补丁再启动**：内置无黑框静默启动器（`launcher/`），客户端官方更新覆盖 `app.asar` 后无需手动干预，通过快捷方式启动时会自动重打补丁并附带 CDP 参数拉起壁纸主题。
 
@@ -79,6 +84,7 @@ node setup.cjs --doctor
 ├── sidecars/neko-cockpit/    # Antigravity Sidecar 本地观测服务与 AUX_PANE 面板
 ├── skills/gemini-neko-cockpit/ # 配套对话 Skill
 ├── src/asar_patcher.js       # ASAR 安全解析与无损补丁注入器
+├── zh/                       # 中文汉化词典、DOM 引擎与菜单/弹窗补丁 (源自 antigravity-zh-plugin)
 ├── theme-engine/             # 精简无桌宠动态壁纸与磨砂玻璃引擎 (源自 antigravity-hakimi-theme)
 ├── themes/custom/            # 默认 4K 动态壁纸 (bg.mp4) 与 2K 静态壁纸 (bg.jpg)
 ├── setup.cjs                 # 统一安装 / 自检 / 卸载入口

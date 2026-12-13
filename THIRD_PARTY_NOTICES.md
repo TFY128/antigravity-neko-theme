@@ -29,3 +29,17 @@
   - 按需移除独立悬浮桌宠宿主（`floating-pet-win` / `floating-pet.js` / `pet-window.html` / 动作雪碧图与桌宠音效）及左侧边栏控制栏；
   - 将壁纸/质感/亮度/模糊/开屏/思考强度滑块控制整合至猫娘挂件 `⚙️ 挂件设置` 面板，并实现猫娘卡片与思考气泡随当前主题质感自动同步磨砂玻璃效果；
   - 默认关闭 GitHub 自动联网检查更新并启用 `autoExitWithAgy`。
+
+---
+
+## 3. Antigravity 汉化插件 (`antigravity-zh-plugin` v1.7.0)
+- **原仓库**：https://github.com/yunjuanyunshu114-byte/antigravity-zh-plugin
+- **原作者**：`zhonghugo`、`yunjuanyunshu114-byte`
+- **许可协议**：MIT License
+- **在本项目中涵盖的模块**：
+  - `zh/engine.js`、`zh/zh_cn.json`（DOM 动态翻译引擎与 7,614 条整句词条 + 314 条正则规则）
+  - `zh/zh_patch.cjs`（由原 `install.py` 适配为纯 Node.js 模块，负责应用菜单、对话框与加载页汉化注入）
+- **本地整合说明**：
+  - 将 `AG_ZH` 引擎的 `SKIP_SELECTOR` 扩展以跳过猫娘挂件与统计栏节点，避免干扰自定义面板文本；
+  - 与 `setup.cjs` 及自动补丁启动器打通（支持 `--no-zh` 关闭）。
+

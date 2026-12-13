@@ -1,15 +1,15 @@
 {
   "name": "gemini-neko-cockpit",
   "displayName": "Gemini 猫娘观察台 · 磨砂壁纸主题整合版",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "author": {
-    "name": "TFY128 (merged from yunjuanyunshu114-byte/antigravity-observer & hillarybeasley8876-dot/antigravity-hakimi-theme)"
+    "name": "TFY128 (merged from yunjuanyunshu114-byte/antigravity-observer, hillarybeasley8876-dot/antigravity-hakimi-theme & antigravity-zh-plugin)"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/TFY128/antigravity-neko-theme"
   },
-  "description": "整合版 Google Antigravity 插件：结合 Gemini 猫娘挂件 / 上下文观察台（源自 yunjuanyunshu114-byte/antigravity-observer）与 4K 动态壁纸 / 晶曜·丝绒·极光磨砂玻璃主题引擎（源自 hillarybeasley8876-dot/antigravity-hakimi-theme，纯主题无桌宠）。猫娘卡片、设置面板与思考气泡随当前主题自动同步磨砂玻璃质感，在「⚙️ 挂件设置」内一站式控制壁纸与挂件，并附带更新后自动重打补丁的静默启动快捷方式。",
+  "description": "整合版 Google Antigravity 插件：结合 Gemini 猫娘挂件 / 上下文观察台（源自 antigravity-observer）、4K 动态壁纸 / 磨砂玻璃主题引擎（源自 antigravity-hakimi-theme，纯主题无桌宠）与全界面中文汉化（源自 antigravity-zh-plugin）。猫娘卡片、设置面板与思考气泡自动同步磨砂玻璃质感，在「⚙️ 挂件设置」内一站式控制壁纸与挂件，并附带更新后自动重打补丁与汉化的静默启动快捷方式。",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
     "打开反重力观察窗，看看当前上下文占用和缓存命中率",
