@@ -1,0 +1,25 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Personal / runtime state (never commit user quotas, keys, or custom frames)
+hud_prefs.json
+runtime_server.json
+server_info.json
+assets/custom/
+daily_tokens_cache.json
+theme-engine/prefs.json
+theme-engine/prefs.json.bak
+theme-engine/*.tmp-*
+theme-engine/*.tmp.exe
+theme-engine/floating-pet.pid
+theme-engine/floating-pet-win.exe
+theme-engine/.floating-pet-win.sha256
+
+# Patcher staging & backups
+*.bak
+*.neko-staged
+*.prev.*
+.neko-hud-build-*/
